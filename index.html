@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>재영이에게 💌</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: linear-gradient(160deg, #FFF1E2 0%, #FFE2E2 55%, #FCE9F3 100%);
+    color: #4a3428;
+    overflow-x: hidden;
+  }
+
+  /* ---------- 파파야 화면 ---------- */
+  .scene {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px; padding: 24px;
+    transition: opacity .6s ease;
+  }
+  .scene.hide { opacity: 0; pointer-events: none; }
+  .hint-top { font-size: 15px; color: #a0705a; text-align: center; line-height: 1.6; }
+  .hint-top b { color: #d9714a; }
+
+  .papaya {
+    position: relative; width: min(62vw, 250px); aspect-ratio: 200 / 300;
+    cursor: pointer;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  .papaya.open { animation: none; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+  .papaya svg.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .papaya .half { transition: transform 1s cubic-bezier(.3,.8,.3,1), opacity .8s ease .5s; }
+  .papaya.open .half-l { transform: translateX(-46%) rotate(-16deg); opacity: 0; }
+  .papaya.open .half-r { transform: translateX(46%) rotate(16deg); opacity: 0; }
+  .papaya .flesh { opacity: 0; transform: scale(.92); transition: opacity .4s ease .15s, transform .6s ease .15s; }
+  .papaya.open .flesh { opacity: 1; transform: none; }
+  .peek {
+    position: absolute; left: 50%; top: 52%; width: 44%;
+    transform: translate(-50%, -30%) scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1) .7s;
+  }
+  .papaya.open .peek { transform: translate(-50%, -50%) scale(1); }
+
+  .tap {
+    font-size: 14px; color: #fff; background: #E98A62;
+    padding: 10px 22px; border-radius: 999px;
+    box-shadow: 0 6px 14px rgba(233, 138, 98, .4);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  /* ---------- 편지 화면 ---------- */
+  .letter-wrap {
+    position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    opacity: 0; pointer-events: none; transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+    padding: 28px 16px 60px;
+  }
+  .letter-wrap.show { opacity: 1; pointer-events: auto; transform: none; }
+
+  .letter {
+    max-width: 480px; margin: 0 auto;
+    background: #FFFDF8;
+    background-image: repeating-linear-gradient(transparent 0 31px, #F6E6D8 31px 32px);
+    border-radius: 16px; padding: 30px 22px 34px;
+    box-shadow: 0 16px 40px rgba(190, 110, 80, .2);
+    line-height: 32px; font-size: 16px;
+  }
+  .letter-head { text-align: center; margin-bottom: 18px; }
+  .letter-head svg { width: 96px; }
+  .letter-head h1 { font-size: 22px; color: #d9714a; margin-top: 6px; line-height: 1.4; }
+
+  .letter p { margin-bottom: 16px; word-break: keep-all; }
+  .hl { background: linear-gradient(transparent 55%, #FFD6BF 55%); font-weight: 600; }
+
+  .card {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: #FFF4EA; border-radius: 14px;
+    padding: 14px 14px 12px; margin: 14px 0; line-height: 1.65;
+  }
+  .card svg { flex: 0 0 52px; width: 52px; }
+  .card h3 { font-size: 16px; color: #c8603a; margin-bottom: 4px; }
+  .card div { font-size: 15px; word-break: keep-all; }
+
+  .promise-title {
+    text-align: center; font-size: 18px; font-weight: 700; color: #d9714a;
+    margin: 26px 0 8px; line-height: 1.5;
+  }
+  .promise {
+    list-style: none; background: #fff; border: 2px dashed #F2B48C;
+    border-radius: 14px; padding: 12px 14px; line-height: 1.7;
+  }
+  .promise li { padding: 8px 0 8px 30px; position: relative; font-size: 15px; word-break: keep-all; border-bottom: 1px dotted #F6E0CF; }
+  .promise li:last-child { border-bottom: none; }
+  .promise li::before { content: "🐾"; position: absolute; left: 2px; top: 8px; }
+
+  .tip {
+    margin-top: 18px; background: #FDEFF4; border-radius: 14px; padding: 14px;
+    font-size: 14.5px; line-height: 1.7; word-break: keep-all;
+  }
+  .tip b { color: #c9577d; }
+
+  .sign { text-align: right; margin-top: 26px; line-height: 1.8; }
+  .sign .from { font-size: 18px; font-weight: 700; color: #d9714a; }
+  .footer-dogs { display: flex; justify-content: center; gap: 6px; margin-top: 24px; }
+  .footer-dogs svg { width: 48px; }
+  .footer-dogs svg:nth-child(2) { width: 60px; margin-top: -8px; }
+
+  .reopen {
+    display: block; margin: 22px auto 0; border: none; background: none;
+    color: #b08670; font-size: 13px; text-decoration: underline; cursor: pointer;
+  }
+
+  .heart {
+    position: fixed; bottom: -40px; font-size: 22px; pointer-events: none; z-index: 10;
+    animation: float 3.2s ease-in forwards;
+  }
+  @keyframes float {
+    to { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 시바 그림 (직접 그린 SVG) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="shiba-base">
+      <path d="M16 46 L22 8 L46 26 Z" fill="#E39452"/>
+      <path d="M84 46 L78 8 L54 26 Z" fill="#E39452"/>
+      <path d="M23 36 L26 17 L39 28 Z" fill="#FFE6CC"/>
+      <path d="M77 36 L74 17 L61 28 Z" fill="#FFE6CC"/>
+      <ellipse cx="50" cy="56" rx="38" ry="34" fill="#E8A25B"/>
+      <path d="M14 62 Q20 92 50 92 Q80 92 86 62 Q76 74 62 70 Q50 60 38 70 Q24 74 14 62 Z" fill="#FFF4E4"/>
+      <ellipse cx="36" cy="42" rx="4.5" ry="3" fill="#FFF4E4"/>
+      <ellipse cx="64" cy="42" rx="4.5" ry="3" fill="#FFF4E4"/>
+      <ellipse cx="50" cy="66" rx="5.5" ry="4" fill="#3B2A22"/>
+      <ellipse cx="48.5" cy="64.8" rx="1.6" ry="1" fill="#fff" opacity=".7"/>
+      <path d="M43 73 Q46.5 77 50 73 Q53.5 77 57 73" stroke="#3B2A22" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="26" cy="68" rx="6" ry="3.5" fill="#FF9EA0" opacity=".55"/>
+      <ellipse cx="74" cy="68" rx="6" ry="3.5" fill="#FF9EA0" opacity=".55"/>
+    </g>
+    <g id="eyes-open">
+      <ellipse cx="36" cy="54" rx="4.2" ry="4.8" fill="#3B2A22"/>
+      <ellipse cx="64" cy="54" rx="4.2" ry="4.8" fill="#3B2A22"/>
+      <circle cx="37.4" cy="52.3" r="1.5" fill="#fff"/>
+      <circle cx="65.4" cy="52.3" r="1.5" fill="#fff"/>
+    </g>
+    <g id="eyes-happy">
+      <path d="M31 55 Q36 49 41 55" stroke="#3B2A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M59 55 Q64 49 69 55" stroke="#3B2A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    </g>
+    <symbol id="shiba" viewBox="0 0 100 100"><use href="#shiba-base"/><use href="#eyes-open"/></symbol>
+    <symbol id="shiba-happy" viewBox="0 0 100 100"><use href="#shiba-base"/><use href="#eyes-happy"/></symbol>
+    <symbol id="shiba-sorry" viewBox="0 0 100 100">
+      <use href="#shiba-base"/><use href="#eyes-open"/>
+      <path d="M30 46 L41 49" stroke="#8a5a3a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M70 46 L59 49" stroke="#8a5a3a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M33 60 Q30 66 33 69 Q36 66 33 60 Z" fill="#8FD0F5"/>
+    </symbol>
+    <symbol id="shiba-bone" viewBox="0 0 100 100">
+      <use href="#shiba-base"/><use href="#eyes-open"/>
+      <g transform="translate(50 84) rotate(-8)">
+        <rect x="-18" y="-3.5" width="36" height="7" rx="3" fill="#fff" stroke="#d9b9a0" stroke-width="1.2"/>
+        <circle cx="-19" cy="-4" r="4.5" fill="#fff" stroke="#d9b9a0" stroke-width="1.2"/>
+        <circle cx="-19" cy="4" r="4.5" fill="#fff" stroke="#d9b9a0" stroke-width="1.2"/>
+        <circle cx="19" cy="-4" r="4.5" fill="#fff" stroke="#d9b9a0" stroke-width="1.2"/>
+        <circle cx="19" cy="4" r="4.5" fill="#fff" stroke="#d9b9a0" stroke-width="1.2"/>
+      </g>
+    </symbol>
+    <symbol id="shiba-heart" viewBox="0 0 100 100">
+      <use href="#shiba-base"/><use href="#eyes-happy"/>
+      <path d="M82 14 C82 8 90 8 90 14 C90 8 98 8 98 14 C98 21 90 25 90 28 C90 25 82 21 82 14 Z" fill="#FF6F8E"/>
+    </symbol>
+    <symbol id="shiba-house" viewBox="0 0 100 100">
+      <use href="#shiba-base"/><use href="#eyes-open"/>
+      <path d="M2 30 L14 18 L26 30 Z" fill="#c8603a"/>
+      <rect x="5" y="30" width="18" height="14" fill="#F7D9BE"/>
+      <rect x="11" y="35" width="6" height="9" fill="#a0705a"/>
+    </symbol>
+    <symbol id="shiba-pledge" viewBox="0 0 100 100">
+      <use href="#shiba-base"/><use href="#eyes-happy"/>
+      <ellipse cx="86" cy="50" rx="9" ry="8" fill="#E8A25B"/>
+      <ellipse cx="86" cy="52" rx="5.5" ry="4.5" fill="#FFF4E4"/>
+      <circle cx="81" cy="44" r="2" fill="#FFF4E4"/>
+      <circle cx="86" cy="42.5" r="2" fill="#FFF4E4"/>
+      <circle cx="91" cy="44" r="2" fill="#FFF4E4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 파파야 -->
+<section class="scene" id="scene">
+  <p class="hint-top">재영이에게 온 편지가 있어요<br><b>🐾 모카 대신 종원이가 🐾</b></p>
+
+  <div class="papaya" id="papaya" role="button" aria-label="파파야 열기">
+    <svg class="layer" viewBox="0 0 200 300">
+      <defs>
+        <path id="pp-shape" d="M100 26 C64 26 46 62 44 112 C41 172 30 228 58 262 C78 288 122 288 142 262 C170 228 159 172 156 112 C154 62 136 26 100 26 Z"/>
+        <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8CC152"/>
+          <stop offset=".32" stop-color="#C9D24A"/>
+          <stop offset=".6" stop-color="#F7B733"/>
+          <stop offset="1" stop-color="#F28A2E"/>
+        </linearGradient>
+        <radialGradient id="meat" cx=".5" cy=".55" r=".6">
+          <stop offset="0" stop-color="#FF9A4D"/>
+          <stop offset="1" stop-color="#F7703A"/>
+        </radialGradient>
+        <clipPath id="clip-l"><rect x="-50" y="0" width="150" height="300"/></clipPath>
+        <clipPath id="clip-r"><rect x="100" y="0" width="150" height="300"/></clipPath>
+      </defs>
+
+      <!-- 속살 (열리면 보임) -->
+      <g class="flesh" style="transform-origin:100px 160px">
+        <use href="#pp-shape" fill="#9BC45A"/>
+        <use href="#pp-shape" fill="url(#meat)" transform="translate(100 160) scale(.93) translate(-100 -160)"/>
+        <ellipse cx="100" cy="170" rx="30" ry="62" fill="#FFC88A"/>
+        <g fill="#2E2019">
+          <circle cx="90" cy="125" r="4.5"/><circle cx="108" cy="120" r="4"/><circle cx="96" cy="140" r="4.5"/>
+          <circle cx="112" cy="138" r="4.2"/><circle cx="86" cy="158" r="4.4"/><circle cx="114" cy="160" r="4.5"/>
+          <circle cx="88" cy="196" r="4.5"/><circle cx="112" cy="198" r="4.3"/><circle cx="93" cy="214" r="4.4"/>
+          <circle cx="108" cy="218" r="4.5"/><circle cx="100" cy="230" r="4"/>
+        </g>
+      </g>
+
+      <!-- 껍질 왼쪽 반 -->
+      <g class="half half-l" style="transform-origin:100px 280px">
+        <g clip-path="url(#clip-l)">
+          <use href="#pp-shape" fill="url(#skin)"/>
+          <path d="M70 80 C62 130 62 190 72 240" stroke="#fff" stroke-opacity=".35" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <text x="100" y="168" text-anchor="middle" font-family="'Snell Roundhand','Brush Script MT','Segoe Script',cursive" font-size="33" font-weight="700" fill="#fff" stroke="#E0702A" stroke-width="1.2" transform="rotate(-8 100 168)">Papaya</text>
+        </g>
+      </g>
+      <!-- 껍질 오른쪽 반 -->
+      <g class="half half-r" style="transform-origin:100px 280px">
+        <g clip-path="url(#clip-r)">
+          <use href="#pp-shape" fill="url(#skin)"/>
+          <text x="100" y="168" text-anchor="middle" font-family="'Snell Roundhand','Brush Script MT','Segoe Script',cursive" font-size="33" font-weight="700" fill="#fff" stroke="#E0702A" stroke-width="1.2" transform="rotate(-8 100 168)">Papaya</text>
+        </g>
+        <!-- 꼭지와 잎 -->
+        <rect x="96" y="12" width="8" height="18" rx="3" fill="#7A5230"/>
+        <path d="M104 20 C118 6 140 8 146 16 C134 26 116 28 104 20 Z" fill="#5FA83A"/>
+        <path d="M106 20 C120 15 132 14 142 16" stroke="#3E7F24" stroke-width="1.5" fill="none"/>
+        <!-- 시바 스티커 -->
+        <g transform="translate(118 212)">
+          <circle r="21" fill="#fff"/>
+          <svg x="-18" y="-18" width="36" height="36" viewBox="0 0 100 100"><use href="#shiba-heart"/></svg>
+        </g>
+      </g>
+    </svg>
+    <svg class="peek" viewBox="0 0 100 100"><use href="#shiba-happy"/></svg>
+  </div>
+
+  <span class="tap" id="tap">파파야를 눌러보세요 💌</span>
+</section>
+
+<!-- 편지 -->
+<section class="letter-wrap" id="letterWrap">
+  <article class="letter">
+    <div class="letter-head">
+      <svg viewBox="0 0 100 100"><use href="#shiba-sorry"/></svg>
+      <h1>재영아, 모카 이야기<br>좀 들어줄래?</h1>
+    </div>
+
+    <p>본가 갈 때마다 모카가 으르렁거려서 <span class="hl">많이 놀라고 속상했지.</span> 그동안 "모카 원래 그래" 하고 넘기기만 해서 미안해. 당신 마음을 먼저 챙겼어야 했는데.</p>
+
+    <p>그래서 모카가 왜 그러는지 제대로 알아봤어. 알고 나니까 <span class="hl">당신 잘못은 하나도 없더라.</span></p>
+
+    <div class="card">
+      <svg viewBox="0 0 100 100"><use href="#shiba-bone"/></svg>
+      <div>
+        <h3>당신이 싫은 게 아니래</h3>
+        모카는 <b>자기 밥이랑 간식을 지키는 거</b>래. 시바견이 원래 먹을 거에 엄청 예민한 견종이라, 먹을 걸 받고 나서 누가 가까이 오면 "뺏어 갈까 봐" 경고하는 거야. 이걸 '자원 지키기'라고 부르고, 아주 흔한 일이래.
+      </div>
+    </div>
+
+    <div class="card">
+      <svg viewBox="0 0 100 100"><use href="#shiba-house"/></svg>
+      <div>
+        <h3>모카한테 당신은 아직 '손님'</h3>
+        개는 <b>매일 같이 사는 사람</b>만 가족으로 생각한대. 우리가 본가에 가끔 가니까, 모카 눈엔 당신이 아직 낯선 손님인 거야. 그래서 당신한테만 그러는 거지, 당신이 뭘 잘못해서가 절대 아니야.
+      </div>
+    </div>
+
+    <div class="card">
+      <svg viewBox="0 0 100 100"><use href="#shiba"/></svg>
+      <div>
+        <h3>으르렁은 "잠깐만!"이라는 뜻</h3>
+        으르렁은 물기 전에 보내는 <b>경고</b>래. 그럴 땐 그냥 조용히 자리를 옮기면 돼. 지는 게 아니라 서로 안전하게 지내는 방법이야.
+      </div>
+    </div>
+
+    <p class="promise-title">그래서 이제부터는<br>내가 이렇게 할게 🐾</p>
+    <ul class="promise">
+      <li>엄마 아빠한테 <b>우리 가 있을 땐 모카 밥이랑 간식은 다른 방에서</b> 주시라고 내가 말씀드릴게. 당신이 말 꺼낼 필요 없어.</li>
+      <li>모카가 먹을 때나 간식 갖고 있을 때는 당신 근처에 안 오게 <b>내가 먼저 챙길게.</b></li>
+      <li>모카가 으르렁하면 당신이 피하게 두지 않고 <b>내가 모카를 데리고 갈게.</b></li>
+      <li>모카 자리 때문에 불편하지 않게, 당신 앉을 자리는 내가 따로 만들어 둘게.</li>
+      <li>억지로 친해지려고 애쓰지 않아도 돼. <b>거리 둬도 괜찮아.</b> 당신이 편한 게 먼저야.</li>
+    </ul>
+
+    <div class="tip">
+      <b>💡 혹시 마음 내키면</b><br>
+      도착했을 때 작은 간식 몇 개를 바닥에 툭 던져 주고 그냥 지나가기만 하면 된대. 손으로 주거나 지켜보지 않고. 그러면 모카가 "이 사람 오면 맛있는 게 생긴다"고 천천히 배운대. 안 해도 괜찮아!
+    </div>
+
+    <p style="margin-top:22px">시간이 좀 걸리겠지만, 부딪힐 일만 줄여도 대부분 좋아진대. 모카도 언젠가 당신한테 먼저 꼬리 흔들며 올 거야.</p>
+
+    <p>앞으로 본가 가는 길이 당신한테 불편한 길이 아니도록, <span class="hl">내가 옆에서 더 잘 챙길게.</span> 늘 고마워, 사랑해 ❤️</p>
+
+    <div class="sign">
+      <div>당신 편 ✌️</div>
+      <div class="from">종원이가</div>
+    </div>
+
+    <div class="footer-dogs">
+      <svg viewBox="0 0 100 100"><use href="#shiba-pledge"/></svg>
+      <svg viewBox="0 0 100 100"><use href="#shiba-heart"/></svg>
+      <svg viewBox="0 0 100 100"><use href="#shiba-happy"/></svg>
+    </div>
+
+    <button class="reopen" id="reopen">파파야 다시 닫기</button>
+  </article>
+</section>
+
+<script>
+  const env = document.getElementById('papaya');
+  const scene = document.getElementById('scene');
+  const wrap = document.getElementById('letterWrap');
+  const tap = document.getElementById('tap');
+  let opened = false;
+
+  function hearts() {
+    const items = ['💕', '🧡', '🐾', '💗'];
+    for (let i = 0; i < 14; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = items[i % items.length];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.animationDelay = (Math.random() * 1.2) + 's';
+      h.style.fontSize = (16 + Math.random() * 14) + 'px';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 5000);
+    }
+  }
+
+  function openLetter() {
+    if (opened) return;
+    opened = true;
+    env.classList.add('open');
+    tap.style.visibility = 'hidden';
+    setTimeout(() => { scene.classList.add('hide'); wrap.classList.add('show'); wrap.scrollTop = 0; hearts(); }, 2300);
+  }
+
+  env.addEventListener('click', openLetter);
+  tap.addEventListener('click', openLetter);
+
+  document.getElementById('reopen').addEventListener('click', () => {
+    wrap.classList.remove('show');
+    scene.classList.remove('hide');
+    env.classList.remove('open');
+    tap.style.visibility = 'visible';
+    opened = false;
+  });
+</script>
+</body>
+</html>
